@@ -1,163 +1,362 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>¡Feliz fin de curso!</title>
+<title>¡Feliz fin de curso! 🍕</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 
 <style>
+:root {
+    --bg-top: #fff3dc;
+    --bg-bottom: #ffd5c2;
+    --primary: #d94e34;
+    --primary-dark: #b33822;
+    --crust: #d99a49;
+    --crust-baked: #b86f24;
+    --cheese: #ffdf80;
+    --text: #593228;
+}
+
 * {
     box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
 body {
     margin: 0;
     min-height: 100vh;
-    font-family: 'Trebuchet MS', sans-serif;
-    background: linear-gradient(135deg, #fff0d9, #ffd6c5);
-    color: #663b30;
+    font-family: 'Nunito', sans-serif;
+    background: radial-gradient(circle at top, var(--bg-top), var(--bg-bottom));
+    color: var(--text);
     text-align: center;
     overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
 
 header {
-    padding: 30px 15px 5px;
+    padding: 25px 15px 5px;
+    position: relative;
+}
+
+.sound-toggle {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: #ffffffaa;
+    color: var(--text);
+    border: 2px solid #e6b8a2;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    font-size: 18px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: none;
+}
+
+h1, h2, h3 {
+    font-family: 'Fredoka', sans-serif;
+    margin: 0;
 }
 
 h1 {
     font-size: clamp(2rem, 6vw, 3.2rem);
-    margin-bottom: 8px;
-    color: #c94d36;
+    color: var(--primary);
+    text-shadow: 2px 2px 0px #ffffffaa;
 }
 
 .subtitle {
     font-size: 1.1rem;
+    margin: 8px 0 0;
+    font-weight: 600;
 }
 
 .game {
     max-width: 850px;
-    margin: auto;
-    padding: 15px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 10px 15px;
 }
 
+.hint {
+    font-size: 0.95rem;
+    background: #ffffff88;
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    font-weight: 800;
+}
+
+/* Área de la pizza */
 .pizza-area {
     position: relative;
-    width: min(85vw, 390px);
+    width: min(82vw, 370px);
     aspect-ratio: 1;
-    margin: 20px auto;
+    margin: 15px auto 20px;
+    cursor: crosshair;
+}
+
+/* Tabla de madera debajo de la pizza */
+.board {
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    background: #8c5332;
+    box-shadow: 0 14px 25px rgba(77, 40, 20, 0.3);
 }
 
 .pizza {
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: #d99a49;
-    border: 14px solid #b87530;
-    box-shadow: 0 10px 20px #88512b55;
+    background: radial-gradient(circle, #e5a95c 65%, var(--crust) 100%);
+    border: 14px solid #c27d34;
     overflow: hidden;
-    transition: transform .4s;
+    transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.8s ease, border-color 0.8s ease;
+}
+
+.pizza.baked {
+    border-color: #9e5919;
+    filter: contrast(1.08) saturate(1.15);
 }
 
 .cheese {
     position: absolute;
-    inset: 7px;
+    inset: 6px;
     border-radius: 50%;
-    background: #ffdb78;
-    border: 5px solid #f2b84d;
+    background: radial-gradient(circle at 35% 35%, #ffe999, var(--cheese));
+    border: 4px solid #f0b443;
+    transition: background 0.8s ease;
 }
 
+.pizza.baked .cheese {
+    background: radial-gradient(circle at 35% 35%, #ffd966, #f5b942);
+}
+
+/* Líneas de corte (aparecen al hornear) */
+.slices {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease 0.4s;
+    background: 
+        linear-gradient(0deg, transparent 49.5%, rgba(140, 75, 25, 0.35) 50%, transparent 50.5%),
+        linear-gradient(45deg, transparent 49.5%, rgba(140, 75, 25, 0.35) 50%, transparent 50.5%),
+        linear-gradient(90deg, transparent 49.5%, rgba(140, 75, 25, 0.35) 50%, transparent 50.5%),
+        linear-gradient(135deg, transparent 49.5%, rgba(140, 75, 25, 0.35) 50%, transparent 50.5%);
+}
+
+.pizza.baked .slices {
+    opacity: 1;
+}
+
+/* Ingredientes */
 .topping {
     position: absolute;
     transform: translate(-50%, -50%);
     z-index: 3;
-    font-size: clamp(23px, 6vw, 32px);
-    animation: appear .3s ease;
+    font-size: clamp(24px, 6.5vw, 34px);
+    animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
     pointer-events: none;
-}
-
-@keyframes appear {
-    from { transform: translate(-50%,-50%) scale(0); }
-    to { transform: translate(-50%,-50%) scale(1); }
+    filter: drop-shadow(0 3px 3px rgba(0,0,0,0.2));
 }
 
 .sauce {
     position: absolute;
     z-index: 2;
     border-radius: 50%;
-    width: 20px;
-    height: 20px;
-    background: #d73527;
-    transform: translate(-50%,-50%);
+    background: radial-gradient(circle at 30% 30%, #f04637, #c42316);
+    transform: translate(-50%, -50%);
+    animation: popIn 0.25s ease-out;
     pointer-events: none;
 }
 
 .ketchup {
     position: absolute;
     z-index: 4;
-    color: #d71920;
+    color: #e01b24;
     font-weight: bold;
-    font-size: 18px;
-    transform: translate(-50%,-50%) rotate(-12deg);
-    white-space: nowrap;
+    font-size: 22px;
+    transform: translate(-50%, -50%);
+    animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
     pointer-events: none;
+    text-shadow: 0 2px 2px rgba(255,255,255,0.6);
 }
 
-.controls {
+@keyframes popIn {
+    0% { transform: translate(-50%, -50%) scale(0) rotate(-30deg); opacity: 0; }
+    100% { transform: translate(-50%, -50%) scale(1) rotate(var(--rot, 0deg)); opacity: 1; }
+}
+
+/* Vapor al hornear */
+.steam {
+    position: absolute;
+    font-size: 28px;
+    pointer-events: none;
+    z-index: 10;
+    animation: rise 1.8s ease-out forwards;
+}
+
+@keyframes rise {
+    0% { transform: translateY(0) scale(0.8); opacity: 0.8; }
+    100% { transform: translateY(-70px) scale(1.4); opacity: 0; }
+}
+
+/* Barra de selección de ingredientes */
+.palette {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 15px auto;
+    max-width: 650px;
+}
+
+.ing-btn {
+    background: #fff;
+    color: var(--text);
+    border: 2px solid #f0c2ab;
+    padding: 9px 14px;
+    border-radius: 20px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.06);
+}
+
+.ing-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary);
+}
+
+.ing-btn.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    transform: scale(1.06);
+    box-shadow: 0 4px 10px rgba(217, 78, 52, 0.35);
+}
+
+/* Botones de acción */
+.actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 10px;
-    margin: 20px auto;
+    margin: 15px auto;
 }
 
-button {
+.action-btn {
     border: none;
-    padding: 13px 18px;
+    padding: 12px 20px;
     border-radius: 25px;
-    background: #c94d36;
-    color: white;
-    font-size: 15px;
-    font-weight: bold;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 16px;
     cursor: pointer;
-    transition: .2s;
-    box-shadow: 0 4px 8px #0002;
+    transition: 0.2s;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.12);
 }
 
-button:hover {
-    transform: translateY(-3px);
-    background: #a83728;
+.btn-random {
+    background: #f59e0b;
+    color: white;
 }
 
-button:active {
-    transform: scale(.95);
+.btn-undo {
+    background: #fff;
+    color: var(--text);
 }
 
+.btn-finish {
+    background: #16a34a;
+    color: white;
+    font-size: 17px;
+    padding: 13px 26px;
+}
+
+.btn-reset {
+    background: #dc2626;
+    color: white;
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+}
+
+.action-btn:active {
+    transform: scale(0.95);
+}
+
+/* Tarjeta de mensaje final */
 #message {
     display: none;
-    background: #fff9e8;
-    padding: 20px;
-    border-radius: 20px;
-    margin: 20px auto;
-    max-width: 550px;
-    box-shadow: 0 5px 15px #0002;
-    animation: appear .7s ease;
+    background: #fffdf7;
+    border: 3px dashed #f59e0b;
+    padding: 25px 20px;
+    border-radius: 24px;
+    margin: 25px auto;
+    max-width: 560px;
+    box-shadow: 0 10px 25px rgba(102, 59, 48, 0.15);
+    animation: cardAppear 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes cardAppear {
+    from { transform: scale(0.8) translateY(20px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
 }
 
 #message h2 {
-    color: #d34b35;
+    color: var(--primary);
+    font-size: 1.7rem;
+    margin-bottom: 10px;
+}
+
+#message p {
+    font-size: 1.05rem;
+    line-height: 1.5;
+    margin: 10px 0;
+}
+
+.stats-badge {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    padding: 6px 14px;
+    border-radius: 15px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    margin: 10px 0;
 }
 
 footer {
-    padding: 25px;
+    padding: 20px;
     font-size: 13px;
-    color: #986b5c;
+    color: #8c5e50;
+    font-weight: 600;
 }
 
-@media(max-width: 500px) {
-    button {
+@media (max-width: 500px) {
+    .ing-btn {
         font-size: 13px;
-        padding: 11px 14px;
+        padding: 8px 11px;
+    }
+    .action-btn {
+        font-size: 14px;
+        padding: 10px 15px;
     }
 }
 </style>
@@ -166,42 +365,53 @@ footer {
 <body>
 
 <header>
+    <button class="sound-toggle" id="soundBtn" onclick="toggleSound()" title="Activar/Desactivar sonido">🔊</button>
     <h1>🍕 ¡Hora de celebrar! 🎉</h1>
-    <p class="subtitle">
-        ¡Terminamos el curso! Ahora toca preparar nuestra pizza.
-    </p>
+    <p class="subtitle">¡Terminamos el curso! Prepara tu pizza especial de graduación.</p>
 </header>
 
 <main class="game">
-
-    <h3>Decora tu pizza como más te guste</h3>
+    <div class="hint" id="instructionHint">👇 Elige un ingrediente y toca la pizza para colocarlo</div>
 
     <div class="pizza-area" id="pizzaArea">
+        <div class="board"></div>
         <div class="pizza" id="pizza">
             <div class="cheese"></div>
+            <div class="slices"></div>
         </div>
     </div>
 
-    <div class="controls">
-        <button onclick="addSauce()">🍅 Agregar salsa</button>
-        <button onclick="addKetchup()">❤️ Poner ketchup</button>
-        <button onclick="addTopping('🍕')">🍕 Pepperoni</button>
-        <button onclick="addTopping('🫒')">🫒 Aceitunas</button>
-        <button onclick="addTopping('🍄')">🍄 Champiñones</button>
-        <button onclick="finishPizza()">🎉 Terminar pizza</button>
-        <button onclick="resetPizza()">🔄 Reiniciar</button>
+    <!-- Selector de ingredientes -->
+    <div class="palette" id="palette">
+        <button class="ing-btn active" data-type="topping" data-val="🍕">🍕 Pepperoni</button>
+        <button class="ing-btn" data-type="sauce" data-val="sauce">🍅 Salsa</button>
+        <button class="ing-btn" data-type="topping" data-val="🧀">🧀 Extra Queso</button>
+        <button class="ing-btn" data-type="topping" data-val="🍄">🍄 Champiñones</button>
+        <button class="ing-btn" data-type="topping" data-val="🫒">🫒 Aceitunas</button>
+        <button class="ing-btn" data-type="topping" data-val="🍍">🍍 Piña</button>
+        <button class="ing-btn" data-type="topping" data-val="🌿">🌿 Albahaca</button>
+        <button class="ing-btn" data-type="ketchup" data-val="❤️">❤️ Ketchup</button>
     </div>
 
+    <!-- Controles principales -->
+    <div class="actions">
+        <button class="action-btn btn-random" onclick="addRandomIngredient()">🎲 Poner al azar</button>
+        <button class="action-btn btn-undo" onclick="undoLast()">↩️ Deshacer</button>
+        <button class="action-btn btn-finish" onclick="finishPizza()">🔥 Hornear y celebrar</button>
+        <button class="action-btn btn-reset" onclick="resetPizza()">🔄 Reiniciar</button>
+    </div>
+
+    <!-- Mensaje final -->
     <div id="message">
         <h2>🎓 ¡Feliz fin de curso! 🎓</h2>
+        <div class="stats-badge" id="pizzaStats"></div>
         <p>
             ¡Lo logramos! Gracias por compartir este semestre,
             por cada esfuerzo, cada pregunta y cada aprendizaje.
         </p>
-        <h2>🍕 ¡Que nunca nos falten las ganas de aprender!</h2>
-        <p>Con cariño, su profesora ❤️</p>
+        <h3 style="color: #d94e34; margin-top: 15px;">🍕 ¡Que nunca nos falten las ganas de aprender!</h3>
+        <p><strong>Con cariño, su profesora ❤️</strong></p>
     </div>
-
 </main>
 
 <footer>
@@ -209,109 +419,206 @@ footer {
 </footer>
 
 <script>
-
 const pizza = document.getElementById("pizza");
-const area = document.getElementById("pizzaArea");
+const pizzaArea = document.getElementById("pizzaArea");
+const paletteBtns = document.querySelectorAll(".ing-btn");
 
-let toppings = [];
-let sauceCount = 0;
-let ketchupCount = 0;
+let currentTool = { type: "topping", val: "🍕" };
+let placedItems = [];
+let soundEnabled = true;
+let audioCtx = null;
 
-function randomPosition() {
+// --- Sistema de Sonido Sintetizado (sin archivos externos) ---
+function playPopSound(freq = 500) {
+    if (!soundEnabled) return;
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.6, audioCtx.currentTime + 0.1);
+    
+    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+    
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.1);
+}
+
+function playCelebrationSound() {
+    if (!soundEnabled) return;
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    const notes = [523.25, 659.25, 783.99, 1046.50]; // Do, Mi, Sol, Do alto
+    notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.12);
+        
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime + i * 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.12 + 0.4);
+        
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + i * 0.12);
+        osc.stop(audioCtx.currentTime + i * 0.12 + 0.4);
+    });
+}
+
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById("soundBtn").textContent = soundEnabled ? "🔊" : "🔇";
+}
+
+// --- Selección de ingredientes ---
+paletteBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+        paletteBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTool = {
+            type: btn.dataset.type,
+            val: btn.dataset.val
+        };
+        playPopSound(400);
+    });
+});
+
+// --- Colocar ingrediente en coordenadas específicas (%) ---
+function placeIngredient(xPct, yPct) {
+    // Verificar que esté dentro del círculo de queso (radio <= 41%)
+    const dist = Math.hypot(xPct - 50, yPct - 50);
+    if (dist > 41) return;
+
+    const el = document.createElement("div");
+    const randomRot = Math.floor(Math.random() * 50 - 25);
+    el.style.setProperty("--rot", `${randomRot}deg`);
+    el.style.left = xPct + "%";
+    el.style.top = yPct + "%";
+
+    if (currentTool.type === "sauce") {
+        el.className = "sauce";
+        const size = 18 + Math.random() * 14;
+        el.style.width = size + "px";
+        el.style.height = size + "px";
+        playPopSound(300);
+    } else if (currentTool.type === "ketchup") {
+        el.className = "ketchup";
+        el.textContent = "♥";
+        playPopSound(600);
+    } else {
+        el.className = "topping";
+        el.textContent = currentTool.val;
+        playPopSound(480 + Math.random() * 120);
+    }
+
+    pizza.appendChild(el);
+    placedItems.push(el);
+}
+
+// Clic / Toque directo en la pizza
+pizzaArea.addEventListener("pointerdown", (e) => {
+    const rect = pizza.getBoundingClientRect();
+    const xPct = ((e.clientX - rect.left) / rect.width) * 100;
+    const yPct = ((e.clientY - rect.top) / rect.height) * 100;
+    placeIngredient(xPct, yPct);
+});
+
+// Botón "Poner al azar"
+function addRandomIngredient() {
     let x, y;
-
     do {
-        x = 50 + (Math.random() - 0.5) * 65;
-        y = 50 + (Math.random() - 0.5) * 65;
-    } while ((x-50)**2 + (y-50)**2 > 38**2);
-
-    return {x, y};
+        x = 50 + (Math.random() - 0.5) * 76;
+        y = 50 + (Math.random() - 0.5) * 76;
+    } while (Math.hypot(x - 50, y - 50) > 39);
+    
+    placeIngredient(x, y);
 }
 
-function addSauce() {
-    const pos = randomPosition();
-
-    const dot = document.createElement("div");
-    dot.className = "sauce";
-    dot.style.left = pos.x + "%";
-    dot.style.top = pos.y + "%";
-
-    pizza.appendChild(dot);
-    sauceCount++;
+// Deshacer último ingrediente
+function undoLast() {
+    if (placedItems.length > 0) {
+        const last = placedItems.pop();
+        last.remove();
+        playPopSound(250);
+    }
 }
 
-function addKetchup() {
-    const pos = randomPosition();
-
-    const text = document.createElement("div");
-    text.className = "ketchup";
-    text.textContent = "♥";
-    text.style.left = pos.x + "%";
-    text.style.top = pos.y + "%";
-
-    pizza.appendChild(text);
-    ketchupCount++;
-}
-
-function addTopping(emoji) {
-    const pos = randomPosition();
-
-    const item = document.createElement("div");
-    item.className = "topping";
-    item.textContent = emoji;
-    item.style.left = pos.x + "%";
-    item.style.top = pos.y + "%";
-
-    pizza.appendChild(item);
-    toppings.push(item);
-}
-
+// Hornear y celebrar
 function finishPizza() {
-    document.getElementById("message").style.display = "block";
-
-    pizza.style.transform = "rotate(360deg) scale(1.05)";
+    playCelebrationSound();
+    pizza.classList.add("baked");
+    pizza.style.transform = "rotate(360deg) scale(1.06)";
 
     setTimeout(() => {
         pizza.style.transform = "scale(1)";
     }, 700);
 
-    for(let i = 0; i < 35; i++) {
+    // Efecto de vapor saliendo de la pizza
+    for (let i = 0; i < 6; i++) {
+        setTimeout(() => {
+            const steam = document.createElement("div");
+            steam.className = "steam";
+            steam.textContent = "♨️";
+            steam.style.left = (25 + Math.random() * 50) + "%";
+            steam.style.top = (25 + Math.random() * 40) + "%";
+            pizzaArea.appendChild(steam);
+            setTimeout(() => steam.remove(), 1800);
+        }, i * 200);
+    }
+
+    // Confeti festivo
+    const emojis = ["🎉", "✨", "❤️", "⭐", "🎓", "🍕"];
+    for (let i = 0; i < 45; i++) {
         const confetti = document.createElement("div");
-        confetti.textContent = ["🎉","✨","❤️","⭐"][Math.floor(Math.random()*4)];
+        confetti.textContent = emojis[Math.floor(Math.random() * emojis.length)];
         confetti.style.position = "fixed";
-        confetti.style.left = Math.random()*100 + "vw";
-        confetti.style.top = "-30px";
-        confetti.style.fontSize = "25px";
-        confetti.style.zIndex = "10";
+        confetti.style.left = Math.random() * 100 + "vw";
+        confetti.style.top = "-40px";
+        confetti.style.fontSize = (20 + Math.random() * 15) + "px";
+        confetti.style.zIndex = "50";
         confetti.style.pointerEvents = "none";
         document.body.appendChild(confetti);
 
-        const duration = 1500 + Math.random()*2000;
+        const duration = 1800 + Math.random() * 2000;
+        const drift = (Math.random() - 0.5) * 150;
         confetti.animate([
-            {transform: "translateY(0) rotate(0deg)", opacity: 1},
-            {transform: `translateY(${window.innerHeight+100}px) rotate(600deg)`, opacity: 0}
+            { transform: "translate(0, 0) rotate(0deg)", opacity: 1 },
+            { transform: `translate(${drift}px, ${window.innerHeight + 100}px) rotate(${360 + Math.random() * 360}deg)`, opacity: 0 }
         ], {
             duration: duration,
-            easing: "ease-in"
+            easing: "cubic-bezier(.25,.46,.45,.94)"
         });
 
         setTimeout(() => confetti.remove(), duration);
     }
 
-    document.getElementById("message").scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-    });
+    // Mostrar tarjeta con resumen de ingredientes
+    const count = placedItems.length;
+    const statsEl = document.getElementById("pizzaStats");
+    statsEl.textContent = count === 0 
+        ? "🧀 Pizza clásica de puro queso (0 ingredientes extra)" 
+        : `🍕 Pizza especial horneada con ${count} ingrediente${count === 1 ? '' : 's'}`;
+
+    const msg = document.getElementById("message");
+    msg.style.display = "block";
+    setTimeout(() => {
+        msg.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 300);
 }
 
+// Reiniciar todo
 function resetPizza() {
-    pizza.innerHTML = '<div class="cheese"></div>';
-    toppings = [];
-    sauceCount = 0;
-    ketchupCount = 0;
+    placedItems.forEach(item => item.remove());
+    placedItems = [];
+    pizza.classList.remove("baked");
+    pizza.style.transform = "scale(1)";
     document.getElementById("message").style.display = "none";
+    playPopSound(320);
 }
-
 </script>
 
 </body>
