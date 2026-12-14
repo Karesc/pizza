@@ -13,10 +13,7 @@
     --bg-top: #fff3dc;
     --bg-bottom: #ffd5c2;
     --primary: #d94e34;
-    --primary-dark: #b33822;
-    --crust: #d99a49;
-    --crust-baked: #b86f24;
-    --cheese: #ffdf80;
+    --crust: #e2ad63;
     --text: #593228;
 }
 
@@ -59,7 +56,7 @@ header {
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: none;
+    cursor: pointer;
 }
 
 h1, h2, h3 {
@@ -88,7 +85,7 @@ h1 {
 
 .hint {
     font-size: 0.95rem;
-    background: #ffffff88;
+    background: #ffffff99;
     display: inline-block;
     padding: 6px 16px;
     border-radius: 20px;
@@ -105,7 +102,7 @@ h1 {
     cursor: crosshair;
 }
 
-/* Tabla de madera debajo de la pizza */
+/* Tabla de madera */
 .board {
     position: absolute;
     inset: -14px;
@@ -114,32 +111,70 @@ h1 {
     box-shadow: 0 14px 25px rgba(77, 40, 20, 0.3);
 }
 
+/* Base de masa */
 .pizza {
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: radial-gradient(circle, #e5a95c 65%, var(--crust) 100%);
-    border: 14px solid #c27d34;
+    background: radial-gradient(circle, #f3cfa0 62%, var(--crust) 100%);
+    border: 15px solid #cf8d40;
     overflow: hidden;
     transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.8s ease, border-color 0.8s ease;
 }
 
 .pizza.baked {
-    border-color: #9e5919;
+    border-color: #a65e1a;
     filter: contrast(1.08) saturate(1.15);
 }
 
-.cheese {
+/* Capa 1: Salsa de tomate (cubre toda la base dejando la orilla) */
+.sauce-layer {
     position: absolute;
-    inset: 6px;
+    inset: 3px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #ffe999, var(--cheese));
-    border: 4px solid #f0b443;
-    transition: background 0.8s ease;
+    background: radial-gradient(circle at 40% 40%, #e03524, #b81d13);
+    box-shadow: inset 0 0 12px rgba(90, 10, 5, 0.45);
+    z-index: 1;
+    transform: scale(0);
+    opacity: 0;
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+    pointer-events: none;
 }
 
-.pizza.baked .cheese {
-    background: radial-gradient(circle at 35% 35%, #ffd966, #f5b942);
+.sauce-layer.active {
+    transform: scale(1);
+    opacity: 1;
+}
+
+/* Capa 2: Queso fundido (cubre la salsa dejando un fino borde rojo) */
+.cheese-layer {
+    position: absolute;
+    inset: 10px;
+    border-radius: 50%;
+    background: 
+        radial-gradient(circle at 30% 35%, rgba(255, 248, 214, 0.7) 0%, transparent 25%),
+        radial-gradient(circle at 70% 65%, rgba(245, 184, 46, 0.5) 0%, transparent 30%),
+        radial-gradient(circle at 45% 45%, #ffe680, #f7c348);
+    border: 3px solid #f2b638;
+    box-shadow: 0 2px 8px rgba(130, 30, 10, 0.25);
+    z-index: 2;
+    transform: scale(0);
+    opacity: 0;
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease, background 0.8s ease;
+    pointer-events: none;
+}
+
+.cheese-layer.active {
+    transform: scale(1);
+    opacity: 1;
+}
+
+.pizza.baked .cheese-layer.active {
+    background: 
+        radial-gradient(circle at 28% 32%, rgba(204, 119, 34, 0.28) 0%, transparent 14%),
+        radial-gradient(circle at 68% 42%, rgba(204, 119, 34, 0.25) 0%, transparent 16%),
+        radial-gradient(circle at 48% 72%, rgba(204, 119, 34, 0.25) 0%, transparent 15%),
+        radial-gradient(circle at 45% 45%, #ffd966, #efa92b);
 }
 
 /* Líneas de corte (aparecen al hornear) */
@@ -151,35 +186,46 @@ h1 {
     pointer-events: none;
     transition: opacity 0.6s ease 0.4s;
     background: 
-        linear-gradient(0deg, transparent 49.5%, rgba(140, 75, 25, 0.35) 50%, transparent 50.5%),
-        linear-gradient(45deg, transparent 49.5%, rgba(140, 75, 25, 0.35) 50%, transparent 50.5%),
-        linear-gradient(90deg, transparent 49.5%, rgba(140, 75, 25, 0.35) 50%, transparent 50.5%),
-        linear-gradient(135deg, transparent 49.5%, rgba(140, 75, 25, 0.35) 50%, transparent 50.5%);
+        linear-gradient(0deg, transparent 49.5%, rgba(120, 60, 15, 0.35) 50%, transparent 50.5%),
+        linear-gradient(45deg, transparent 49.5%, rgba(120, 60, 15, 0.35) 50%, transparent 50.5%),
+        linear-gradient(90deg, transparent 49.5%, rgba(120, 60, 15, 0.35) 50%, transparent 50.5%),
+        linear-gradient(135deg, transparent 49.5%, rgba(120, 60, 15, 0.35) 50%, transparent 50.5%);
 }
 
 .pizza.baked .slices {
     opacity: 1;
 }
 
-/* Ingredientes */
+/* Pepperoni realista (círculo rojo con puntitos de grasa) */
+.pepperoni {
+    position: absolute;
+    width: clamp(32px, 8.5vw, 44px);
+    height: clamp(32px, 8.5vw, 44px);
+    border-radius: 50%;
+    z-index: 3;
+    transform: translate(-50%, -50%);
+    background: 
+        radial-gradient(circle at 30% 30%, rgba(255, 220, 210, 0.65) 1.5px, transparent 2.5px),
+        radial-gradient(circle at 65% 28%, rgba(255, 220, 210, 0.65) 1.5px, transparent 2.5px),
+        radial-gradient(circle at 48% 55%, rgba(255, 220, 210, 0.65) 2px, transparent 3px),
+        radial-gradient(circle at 28% 70%, rgba(255, 220, 210, 0.65) 1.5px, transparent 2.5px),
+        radial-gradient(circle at 72% 68%, rgba(255, 220, 210, 0.65) 1.5px, transparent 2.5px),
+        radial-gradient(circle at 40% 40%, #c9261c, #99160e);
+    border: 2px solid #80110a;
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.28);
+    animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+}
+
+/* Otros ingredientes */
 .topping {
     position: absolute;
     transform: translate(-50%, -50%);
-    z-index: 3;
+    z-index: 4;
     font-size: clamp(24px, 6.5vw, 34px);
     animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
     pointer-events: none;
-    filter: drop-shadow(0 3px 3px rgba(0,0,0,0.2));
-}
-
-.sauce {
-    position: absolute;
-    z-index: 2;
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #f04637, #c42316);
-    transform: translate(-50%, -50%);
-    animation: popIn 0.25s ease-out;
-    pointer-events: none;
+    filter: drop-shadow(0 3px 3px rgba(0,0,0,0.22));
 }
 
 .ketchup {
@@ -191,7 +237,7 @@ h1 {
     transform: translate(-50%, -50%);
     animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
     pointer-events: none;
-    text-shadow: 0 2px 2px rgba(255,255,255,0.6);
+    text-shadow: 0 2px 2px rgba(255,255,255,0.7);
 }
 
 @keyframes popIn {
@@ -209,7 +255,7 @@ h1 {
 }
 
 @keyframes rise {
-    0% { transform: translateY(0) scale(0.8); opacity: 0.8; }
+    0% { transform: translateY(0) scale(0.8); opacity: 0.85; }
     100% { transform: translateY(-70px) scale(1.4); opacity: 0; }
 }
 
@@ -220,7 +266,7 @@ h1 {
     justify-content: center;
     gap: 8px;
     margin: 15px auto;
-    max-width: 650px;
+    max-width: 660px;
 }
 
 .ing-btn {
@@ -235,6 +281,9 @@ h1 {
     cursor: pointer;
     transition: all 0.2s ease;
     box-shadow: 0 3px 6px rgba(0,0,0,0.06);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
 .ing-btn:hover {
@@ -248,6 +297,26 @@ h1 {
     border-color: var(--primary);
     transform: scale(1.06);
     box-shadow: 0 4px 10px rgba(217, 78, 52, 0.35);
+}
+
+.ing-btn.layer-applied {
+    background: #fef3c7;
+    border-color: #f59e0b;
+}
+
+.ing-btn.active.layer-applied {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+/* Icono circular para el botón de pepperoni */
+.pep-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #b81d13;
+    border: 1.5px solid #750d07;
+    display: inline-block;
 }
 
 /* Botones de acción */
@@ -371,21 +440,22 @@ footer {
 </header>
 
 <main class="game">
-    <div class="hint" id="instructionHint">👇 Elige un ingrediente y toca la pizza para colocarlo</div>
+    <div class="hint" id="instructionHint">👇 Paso 1: Ponle salsa y queso a tu masa</div>
 
     <div class="pizza-area" id="pizzaArea">
         <div class="board"></div>
         <div class="pizza" id="pizza">
-            <div class="cheese"></div>
+            <div class="sauce-layer" id="sauceLayer"></div>
+            <div class="cheese-layer" id="cheeseLayer"></div>
             <div class="slices"></div>
         </div>
     </div>
 
     <!-- Selector de ingredientes -->
     <div class="palette" id="palette">
-        <button class="ing-btn active" data-type="topping" data-val="🍕">🍕 Pepperoni</button>
-        <button class="ing-btn" data-type="sauce" data-val="sauce">🍅 Salsa</button>
-        <button class="ing-btn" data-type="topping" data-val="🧀">🧀 Extra Queso</button>
+        <button class="ing-btn" id="btnSauce" data-type="base-sauce">🍅 Salsa</button>
+        <button class="ing-btn" id="btnCheese" data-type="base-cheese">🧀 Queso</button>
+        <button class="ing-btn active" data-type="pepperoni"><span class="pep-dot"></span> Pepperoni</button>
         <button class="ing-btn" data-type="topping" data-val="🍄">🍄 Champiñones</button>
         <button class="ing-btn" data-type="topping" data-val="🫒">🫒 Aceitunas</button>
         <button class="ing-btn" data-type="topping" data-val="🍍">🍍 Piña</button>
@@ -421,14 +491,21 @@ footer {
 <script>
 const pizza = document.getElementById("pizza");
 const pizzaArea = document.getElementById("pizzaArea");
+const sauceLayer = document.getElementById("sauceLayer");
+const cheeseLayer = document.getElementById("cheeseLayer");
+const btnSauce = document.getElementById("btnSauce");
+const btnCheese = document.getElementById("btnCheese");
+const hintEl = document.getElementById("instructionHint");
 const paletteBtns = document.querySelectorAll(".ing-btn");
 
-let currentTool = { type: "topping", val: "🍕" };
-let placedItems = [];
+let currentTool = { type: "pepperoni", val: "pepperoni" };
+let historyStack = []; // Guarda tanto capas base como toppings para poder deshacer
+let hasSauce = false;
+let hasCheese = false;
 let soundEnabled = true;
 let audioCtx = null;
 
-// --- Sistema de Sonido Sintetizado (sin archivos externos) ---
+// --- Sistema de Sonido Sintetizado ---
 function playPopSound(freq = 500) {
     if (!soundEnabled) return;
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -437,7 +514,7 @@ function playPopSound(freq = 500) {
     const gain = audioCtx.createGain();
     osc.type = "sine";
     osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(freq * 1.6, audioCtx.currentTime + 0.1);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.5, audioCtx.currentTime + 0.1);
     
     gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
@@ -452,7 +529,7 @@ function playCelebrationSound() {
     if (!soundEnabled) return;
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     
-    const notes = [523.25, 659.25, 783.99, 1046.50]; // Do, Mi, Sol, Do alto
+    const notes = [523.25, 659.25, 783.99, 1046.50];
     notes.forEach((freq, i) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -474,37 +551,83 @@ function toggleSound() {
     document.getElementById("soundBtn").textContent = soundEnabled ? "🔊" : "🔇";
 }
 
-// --- Selección de ingredientes ---
+function updateHint() {
+    if (!hasSauce && !hasCheese) {
+        hintEl.textContent = "👇 Paso 1: Ponle salsa y queso a tu masa";
+    } else if (hasSauce && !hasCheese) {
+        hintEl.textContent = "🧀 ¡Bien! Ahora cubre la salsa con queso";
+    } else if (!hasSauce && hasCheese) {
+        hintEl.textContent = "🍅 ¡Falta la salsa debajo del queso!";
+    } else {
+        hintEl.textContent = "🍕 ¡Perfecto! Toca la pizza para agregar pepperoni e ingredientes";
+    }
+}
+
+// --- Aplicar capas completas (Salsa y Queso) ---
+function applySauce() {
+    if (!hasSauce) {
+        hasSauce = true;
+        sauceLayer.classList.add("active");
+        btnSauce.classList.add("layer-applied");
+        historyStack.push({ kind: "sauce" });
+        playPopSound(280);
+        updateHint();
+    } else {
+        playPopSound(340);
+    }
+}
+
+function applyCheese() {
+    if (!hasCheese) {
+        hasCheese = true;
+        cheeseLayer.classList.add("active");
+        btnCheese.classList.add("layer-applied");
+        historyStack.push({ kind: "cheese" });
+        playPopSound(360);
+        updateHint();
+    } else {
+        playPopSound(420);
+    }
+}
+
+// --- Selección de botones ---
 paletteBtns.forEach(btn => {
     btn.addEventListener("click", () => {
+        const type = btn.dataset.type;
+
+        if (type === "base-sauce") {
+            applySauce();
+            return;
+        }
+        if (type === "base-cheese") {
+            applyCheese();
+            return;
+        }
+
         paletteBtns.forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         currentTool = {
-            type: btn.dataset.type,
+            type: type,
             val: btn.dataset.val
         };
-        playPopSound(400);
+        playPopSound(440);
     });
 });
 
-// --- Colocar ingrediente en coordenadas específicas (%) ---
+// --- Colocar ingredientes individuales ---
 function placeIngredient(xPct, yPct) {
-    // Verificar que esté dentro del círculo de queso (radio <= 41%)
     const dist = Math.hypot(xPct - 50, yPct - 50);
-    if (dist > 41) return;
+    if (dist > 39) return; // Evita que caigan fuera del área interior de la orilla
 
     const el = document.createElement("div");
-    const randomRot = Math.floor(Math.random() * 50 - 25);
+    const randomRot = Math.floor(Math.random() * 360);
     el.style.setProperty("--rot", `${randomRot}deg`);
     el.style.left = xPct + "%";
     el.style.top = yPct + "%";
 
-    if (currentTool.type === "sauce") {
-        el.className = "sauce";
-        const size = 18 + Math.random() * 14;
-        el.style.width = size + "px";
-        el.style.height = size + "px";
-        playPopSound(300);
+    if (currentTool.type === "pepperoni") {
+        el.className = "pepperoni";
+        playPopSound(460 + Math.random() * 80);
     } else if (currentTool.type === "ketchup") {
         el.className = "ketchup";
         el.textContent = "♥";
@@ -512,15 +635,16 @@ function placeIngredient(xPct, yPct) {
     } else {
         el.className = "topping";
         el.textContent = currentTool.val;
-        playPopSound(480 + Math.random() * 120);
+        playPopSound(500 + Math.random() * 100);
     }
 
     pizza.appendChild(el);
-    placedItems.push(el);
+    historyStack.push({ kind: "item", element: el });
 }
 
 // Clic / Toque directo en la pizza
 pizzaArea.addEventListener("pointerdown", (e) => {
+    // Si aún no tiene ni salsa ni queso y toca la pizza, le recuerda o pone la base si está seleccionada
     const rect = pizza.getBoundingClientRect();
     const xPct = ((e.clientX - rect.left) / rect.width) * 100;
     const yPct = ((e.clientY - rect.top) / rect.height) * 100;
@@ -529,22 +653,44 @@ pizzaArea.addEventListener("pointerdown", (e) => {
 
 // Botón "Poner al azar"
 function addRandomIngredient() {
+    // Si falta salsa o queso, primero los pone automáticamente
+    if (!hasSauce) {
+        applySauce();
+        return;
+    }
+    if (!hasCheese) {
+        applyCheese();
+        return;
+    }
+
     let x, y;
     do {
-        x = 50 + (Math.random() - 0.5) * 76;
-        y = 50 + (Math.random() - 0.5) * 76;
-    } while (Math.hypot(x - 50, y - 50) > 39);
+        x = 50 + (Math.random() - 0.5) * 74;
+        y = 50 + (Math.random() - 0.5) * 74;
+    } while (Math.hypot(x - 50, y - 50) > 37);
     
     placeIngredient(x, y);
 }
 
-// Deshacer último ingrediente
+// Deshacer última acción
 function undoLast() {
-    if (placedItems.length > 0) {
-        const last = placedItems.pop();
-        last.remove();
-        playPopSound(250);
+    if (historyStack.length === 0) return;
+
+    const last = historyStack.pop();
+    if (last.kind === "sauce") {
+        hasSauce = false;
+        sauceLayer.classList.remove("active");
+        btnSauce.classList.remove("layer-applied");
+        updateHint();
+    } else if (last.kind === "cheese") {
+        hasCheese = false;
+        cheeseLayer.classList.remove("active");
+        btnCheese.classList.remove("layer-applied");
+        updateHint();
+    } else if (last.kind === "item") {
+        last.element.remove();
     }
+    playPopSound(250);
 }
 
 // Hornear y celebrar
@@ -557,7 +703,7 @@ function finishPizza() {
         pizza.style.transform = "scale(1)";
     }, 700);
 
-    // Efecto de vapor saliendo de la pizza
+    // Vapor
     for (let i = 0; i < 6; i++) {
         setTimeout(() => {
             const steam = document.createElement("div");
@@ -570,7 +716,7 @@ function finishPizza() {
         }, i * 200);
     }
 
-    // Confeti festivo
+    // Confeti
     const emojis = ["🎉", "✨", "❤️", "⭐", "🎓", "🍕"];
     for (let i = 0; i < 45; i++) {
         const confetti = document.createElement("div");
@@ -596,12 +742,15 @@ function finishPizza() {
         setTimeout(() => confetti.remove(), duration);
     }
 
-    // Mostrar tarjeta con resumen de ingredientes
-    const count = placedItems.length;
-    const statsEl = document.getElementById("pizzaStats");
-    statsEl.textContent = count === 0 
-        ? "🧀 Pizza clásica de puro queso (0 ingredientes extra)" 
-        : `🍕 Pizza especial horneada con ${count} ingrediente${count === 1 ? '' : 's'}`;
+    // Resumen de ingredientes
+    const toppingsCount = historyStack.filter(h => h.kind === "item").length;
+    const baseDesc = hasSauce && hasCheese ? "con salsa y queso" 
+                   : hasSauce ? "solo con salsa" 
+                   : hasCheese ? "solo con queso" 
+                   : "en masa natural";
+
+    document.getElementById("pizzaStats").textContent = 
+        `🍕 Pizza horneada ${baseDesc} + ${toppingsCount} ingrediente${toppingsCount === 1 ? '' : 's'}`;
 
     const msg = document.getElementById("message");
     msg.style.display = "block";
@@ -612,11 +761,20 @@ function finishPizza() {
 
 // Reiniciar todo
 function resetPizza() {
-    placedItems.forEach(item => item.remove());
-    placedItems = [];
+    historyStack.forEach(entry => {
+        if (entry.kind === "item") entry.element.remove();
+    });
+    historyStack = [];
+    hasSauce = false;
+    hasCheese = false;
+    sauceLayer.classList.remove("active");
+    cheeseLayer.classList.remove("active");
+    btnSauce.classList.remove("layer-applied");
+    btnCheese.classList.remove("layer-applied");
     pizza.classList.remove("baked");
     pizza.style.transform = "scale(1)";
     document.getElementById("message").style.display = "none";
+    updateHint();
     playPopSound(320);
 }
 </script>
